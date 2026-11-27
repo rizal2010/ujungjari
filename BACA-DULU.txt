@@ -1,31 +1,35 @@
-UJUNG JARI versi 5.7.1
+UJUNG JARI versi 5.9
 Aplikasi belajar huruf, huruf hijaiyah, angka, membaca kata, menyusun
 kalimat, bentuk, warna, pola, profesi, buah, kendaraan, kegiatan
 sehari-hari, dan benda di rumah untuk anak.
 
 ====================================================================
-0. MEMPERBARUI DARI 5.6 (yang sekarang ada di GitHub Pages)
+0. MEMPERBARUI DARI 5.7.1 (yang sekarang ada di GitHub Pages)
 ====================================================================
 Paket ini sudah LENGKAP, termasuk folder icons/. Tidak perlu menyalin
 apa pun dari paket lama.
 
-Repo rizal2010/ujungjari sekarang berisi 5.6. Cukup unggah ulang
+Repo rizal2010/ujungjari sekarang berisi 5.7.1. Cukup unggah ulang
 TIGA berkas yang berubah ke akar repo, timpa yang lama:
 
-  index.html      kode aplikasi 5.7.1
-  sw.js           nomor cache naik dari ujung-jari-v44 ke v45
+  index.html      kode aplikasi 5.9 (membawa 5.8 dan 5.9)
+  sw.js           nomor cache naik dari ujung-jari-v45 ke v46
   BACA-DULU.txt   berkas ini
 
 manifest.json, folder data/, dan folder icons/ TIDAK berubah sejak
-5.6, jadi tidak perlu diunggah ulang (isinya sama persis, sudah
+5.7.1, jadi tidak perlu diunggah ulang (isinya sama persis, sudah
 diperiksa).
 
 Setelah diunggah, tunggu sekitar satu menit, lalu buka aplikasinya
-sekali dalam keadaan online. Ponsel yang sudah memasang 5.6 akan
+sekali dalam keadaan online. Ponsel yang sudah memasang 5.7.1 akan
 mengambil versi baru sendiri; kalau halaman Tentang masih menulis
-5.6, tutup aplikasinya lalu buka lagi. Cache lama (v44) dibuang
+5.7.1, tutup aplikasinya lalu buka lagi. Cache lama (v45) dibuang
 otomatis. Bintang, progres menulis, catatan latihan, dan setelan
 anak tetap utuh.
+
+PENTING sesudah memperbarui: Pengaturan dan Pencapaian sekarang ada
+di menu Orang Tua yang dikunci PIN (bagian 6). Di setiap ponsel,
+tahan tombol gerigi 2 detik, buat PIN, lalu CATAT kode pemulihannya.
 
 ====================================================================
 1. ALAMAT EMAIL UNTUK SARAN
@@ -34,7 +38,7 @@ Buka index.html dengan editor teks apa pun. Di bagian atas ada blok:
 
   var APP={
     nama   : "Ujung Jari",
-    versi  : "5.7.1",
+    versi  : "5.9",
     email  : "support.ujungjari@gmail.com",
     subjek : "Saran untuk Ujung Jari"
   };
@@ -91,14 +95,74 @@ jadi setelah pembukaan pertama semua gambar tersedia tanpa internet.
 ====================================================================
 Setiap kali index.html diubah, naikkan nomor versi cache di sw.js:
 
-  const VERSION = "ujung-jari-v45";   ->   "ujung-jari-v46"
+  const VERSION = "ujung-jari-v46";   ->   "ujung-jari-v47"
 
 Tanpa itu, perangkat yang sudah memasang akan terus memakai versi
 lama dari cache. Naikkan juga "versi" di blok APP pada index.html
 supaya nomor di halaman Tentang ikut berubah.
 
 ====================================================================
-5. YANG BARU DI 5.7 DAN 5.7.1: MENULIS
+5. YANG BARU DI 5.9: ARAH DI BELAJAR
+====================================================================
+Ada anak yang suka menelusuri Belajar angka atau huruf dari belakang
+(100, 99, 98, ...) karena suaranya. Mengenal angka 37 tidak
+terpengaruh arah, tapi rangkaian suara yang paling sering diulang
+ikut melekat sebagai urutan hafalan.
+
+Pengaturan > Arah di Belajar (untuk Huruf Besar, Huruf Kecil, Angka,
+dan Hijaiyah):
+
+  Bebas               seperti sebelum 5.9.
+  Mundur tanpa suara  BAWAAN. Tombol mundur tetap bisa, tapi tidak
+                      dibacakan, jadi urutan yang terdengar anak
+                      selalu maju. Tombol Dengar tetap membacakan
+                      item mana pun.
+  Maju saja           tombol mundur tidak tampil (tempatnya tetap,
+                      supaya tombol lain tidak bergeser). Di item
+                      terakhir, tombol maju kembali ke awal sambil
+                      mengucapkan "selesai".
+
+Hanya tab Belajar yang diubah. Di Menulis, tombol mundur tetap
+bersuara karena dipakai untuk menulis ulang huruf sebelumnya.
+
+Pencapaian sekarang mencatat langkah di Belajar: kartu Huruf Besar,
+Huruf Kecil, Angka, dan Hijaiyah menampilkan "Mundur, 7 hari ini"
+dan "7 hari sebelumnya" (persen langkah mundur dari semua langkah).
+Dari situ terlihat apakah kebiasaan mundur berkurang. Ringkasan yang
+disalin untuk terapis ikut memuatnya. "Ulang catatan latihan" juga
+mengosongkan catatan ini.
+
+Perhatikan beberapa hari pertama: biasanya anak justru menekan lebih
+cepat karena suaranya hilang. Kalau anak sampai kesal, kembalikan ke
+Bebas.
+
+====================================================================
+6. YANG BARU DI 5.8: MENU ORANG TUA DAN PIN
+====================================================================
+Pengaturan dan Pencapaian pindah ke menu Orang Tua, supaya tidak
+terubah oleh anak.
+
+- Membuka: tahan tombol gerigi di kanan atas (atau kartu Orang Tua di
+  beranda) selama 2 detik. Ketuk sebentar hanya memunculkan petunjuk.
+- Pertama kali: buat PIN 4 angka, ketik dua kali. PIN yang mudah
+  ditebak (1111, 1234) ditolak. Lalu muncul KODE PEMULIHAN, misalnya
+  ABCD-EFGH, yang hanya ditampilkan sekali. Tulis di kertas.
+- Letak angka di papan PIN diacak setiap kali, supaya anak tidak bisa
+  meniru gerakan jari orang tua.
+- Salah 5 kali: tunggu 60 detik. Salah 10 kali: tunggu 5 menit.
+- Menu terkunci lagi saat kembali ke beranda, saat aplikasi ditinggal
+  atau layar mati, dan setelah 10 menit tanpa sentuhan.
+- Isi menu: Pengaturan, Pencapaian, Ganti PIN, Kode pemulihan baru,
+  Kunci sekarang.
+- Lupa PIN: tekan "Lupa PIN?" lalu masukkan kode pemulihan. Tanpa kode,
+  jalan terakhir adalah menghapus data aplikasi di setelan ponsel;
+  progres, bintang, dan setelan ikut terhapus.
+- PIN dan kodenya tersimpan di ponsel itu saja, dalam bentuk hash, dan
+  tidak ikut terhapus oleh "Ulang catatan latihan". Ini kunci untuk
+  anak, bukan pengaman dari orang dewasa yang paham teknis.
+
+====================================================================
+7. YANG BARU DI 5.7 DAN 5.7.1: MENULIS
 ====================================================================
 Pengaturan > Model menulis sekarang punya dua pilihan:
 
@@ -143,7 +207,7 @@ model.
 - Garis tipis yang kadang tampak di tengah tinta (5.7) sudah hilang.
 
 ====================================================================
-6. YANG BARU DI 5.6: NAMA ANAK DAN NAMA ADIK
+8. YANG BARU DI 5.6: NAMA ANAK DAN NAMA ADIK
 ====================================================================
 Kata AKU dan ADIK bisa diganti nama asli, supaya anak belajar
 mengenali tulisan namanya sendiri dan nama adiknya. Nama sendiri
@@ -179,7 +243,7 @@ Perlu diketahui:
 - Nama hanya tersimpan di ponsel itu, sama seperti setelan lain.
 
 ====================================================================
-7. YANG BARU DI 5.1 SAMPAI 5.5: MEMBACA
+9. YANG BARU DI 5.1 SAMPAI 5.5: MEMBACA
 ====================================================================
 Kelompok baru di beranda, "Membaca", disusun per level metode belajar
 (dari catatan metode yang Ical unggah). Level 1 paling mudah, level 3
@@ -242,14 +306,14 @@ yang tercetak di kartunya).
   berhasil.
 
 ====================================================================
-8. YANG BARU DI 4.7 SAMPAI 5.0
+10. YANG BARU DI 4.7 SAMPAI 5.0
 ====================================================================
 - Tampilan beranda bisa dipilih (4.7). Pengaturan > Tampilan beranda:
   Daftar (satu kartu per baris, bawaan) atau Petak (dua kolom).
   Kelompok Lainnya di bawah tetap daftar di kedua mode.
 
-- Halaman Pencapaian (4.8). Ada di beranda, kelompok Lainnya, di atas
-  Tentang. Isinya untuk orang tua dan terapis: berapa item sudah
+- Halaman Pencapaian (4.8). Sejak 5.8 ada di menu Orang Tua (bagian
+  6), sebelumnya di beranda, kelompok Lainnya. Isinya untuk orang tua dan terapis: berapa item sudah
   ditulis, berapa yang dikenali anak saat latihan, dan berapa yang
   sampai tahap Tunjuk. Ada tombol Salin ringkasan untuk ditempel ke
   pesan buat terapis.
@@ -318,7 +382,7 @@ yang tercetak di kartunya).
   seperti Profesi dan Buah.
 
 ====================================================================
-9. CATATAN
+11. CATATAN
 ====================================================================
 - Font Andika (huruf latin) dan Noto Naskh Arabic (huruf hijaiyah)
   diambil dari Google Fonts. Pembukaan pertama perlu
@@ -342,7 +406,10 @@ yang tercetak di kartunya).
   pemberitahuan yang menampilkan bahasa suara apa saja yang terpasang
   di ponsel itu, beserta langkah memasangnya. Kotak itu hanya muncul
   di beranda, tidak pernah menyela anak yang sedang belajar, dan bisa
-  dipanggil kapan saja lewat Pengaturan > Cek bahasa suara.
+  dipanggil kapan saja lewat Pengaturan > Cek bahasa suara. Sejak
+  5.8, tombol "Pakai suara apa pun dulu" dan "Jangan tampilkan lagi"
+  hanya muncul kalau kotak itu dibuka dari Pengaturan, karena keduanya
+  mengubah setelan.
 
   Kalau sedang butuh bersuara sementara, ubah Pengaturan > Suara huruf
   jadi "Suara apa pun".
@@ -378,7 +445,7 @@ yang tercetak di kartunya).
   Di model Stensil, Ketelitian menulis menentukan seberapa penuh huruf
   harus tertutup: Longgar cukup digaris sekali, Sedang perlu
   ditebalkan, Teliti hampir harus diwarnai penuh. Di model Menebalkan,
-  Ketelitian menentukan seberapa dekat jari ke garis (lihat bagian 5).
+  Ketelitian menentukan seberapa dekat jari ke garis (lihat bagian 7).
   Untuk anak yang baru mulai, pakai Longgar.
 
 - Aplikasi ini tidak mengirim data apa pun ke mana pun. Progres dan

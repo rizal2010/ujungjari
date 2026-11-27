@@ -210,6 +210,9 @@ button.mailbtn{border:none;cursor:pointer}
 .ctrl.say{background:var(--accent-soft);border-color:transparent;flex:1.4;font-size:17px;
   font-weight:700;color:var(--ink);gap:8px;grid-auto-flow:column}
 .ctrl:disabled{opacity:.35}
+/* 5.9 Maju saja: tombol mundur tidak tampil tapi ruangnya tetap, supaya
+   Dengar dan tombol maju tidak bergeser dari tempat yang sudah dihafal */
+.ctrl.sembunyi{visibility:hidden}
 .ctrl.locked{opacity:.35}
 
 .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;width:min(100%,260px);margin-top:6px}
@@ -399,6 +402,38 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   font-size:16px;margin-top:8px}
 .dlgbtn.utama{background:var(--accent);color:#fff;font-weight:700}
 .dlgbtn.sunyi{background:none;color:var(--muted);font-size:14px;min-height:44px}
+/* 5.8: Gerbang Orang Tua. Tombol yang harus ditahan tidak boleh memunculkan
+   menu tekan lama atau seleksi teks. Cincin/isi kemajuan digerakkan dari JS
+   lewat --p (0..1), hanya selama orang tua menahan, jadi tidak ada gerakan
+   yang muncul sendiri. */
+.icon-btn,[data-tahan]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.icon-btn.tahan{position:relative}
+.icon-btn.tahan::after{content:"";position:absolute;inset:-4px;border-radius:19px;padding:4px;pointer-events:none;
+  background:conic-gradient(var(--accent) calc(var(--p,0) * 360deg),transparent 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+.tile.tahan{background:linear-gradient(90deg,var(--accent-soft) calc(var(--p,0) * 100%),var(--surface) 0)}
+#tip{position:fixed;left:50%;top:calc(68px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:45;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:15px;
+  color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.12);width:max-content;max-width:calc(100% - 28px);
+  text-align:center;pointer-events:none}
+.dlg.pin{max-width:360px;padding:18px 18px 14px}
+.dlg.pin h3{text-align:center}
+.dlg.pin p.kecil{text-align:center;margin-bottom:4px}
+.pin-titik{display:flex;justify-content:center;gap:16px;margin:10px 0 4px}
+.pin-titik i{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted)}
+.pin-titik i.isi{background:var(--ink);border-color:var(--ink)}
+.pin-pesan{min-height:24px;text-align:center;font-size:15px;line-height:1.4;color:var(--ink);margin:2px 0 8px}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pinpad button{min-height:56px;border-radius:16px;background:var(--surface-2);font-size:24px;font-weight:700}
+.pinpad button.fn{font-size:15px;font-weight:400;color:var(--muted)}
+.pinpad button:disabled{opacity:.4;cursor:default}
+/* menu Orang Tua: kartu lebih ringkas supaya kelima pilihan muat di 320x680 */
+.menu.ortu .tile{padding:10px 14px;border-radius:20px}
+.menu.ortu .tile .bubble{width:48px;height:48px;border-radius:16px;font-size:22px}
+.menu.ortu .tile .tx b{font-size:18px}
+.pin-kode{font-size:28px;letter-spacing:.12em;text-align:center;font-weight:700;background:var(--surface-2);
+  border-radius:14px;padding:12px;margin:8px 0;-webkit-user-select:all;user-select:all}
 .dlg.rew{text-align:center}
 .rel{position:relative;overflow:hidden;height:150px;display:grid;place-items:center}
 .rel:after{content:"";position:absolute;left:0;right:0;bottom:26px;height:4px;
@@ -454,7 +489,7 @@ setTimeout(function(){ var e=document.getElementById("splash"); if(e) e.remove()
 <header>
   <button class="icon-btn" id="back" aria-label="Kembali ke beranda" hidden>&#8592;</button>
   <h1 id="title">Ujung Jari</h1>
-  <button class="icon-btn" id="gear" aria-label="Pengaturan">&#9881;</button>
+  <button class="icon-btn" id="gear" data-tahan="ortu" aria-label="Orang tua, tahan 2 detik">&#9881;</button>
 </header>
 <main id="main"></main>
 
@@ -476,7 +511,7 @@ setTimeout(function(){ var e=document.getElementById("splash"); if(e) e.remove()
    ======================================================================= */
 var APP={
   nama   : "Ujung Jari",
-  versi  : "5.7.1",
+  versi  : "5.9",
   email  : "support.ujungjari@gmail.com",
   subjek : "Saran untuk Ujung Jari"
 };
@@ -720,7 +755,7 @@ var TABNAME={belajar:"Belajar",tulis:"Menulis",latihan:"Latihan"};
 /* ===================== STATE ===================== */
 
 var KEY="belajar-huruf-angka:v1";
-var S={sound:true,motion:true,words:true,choices:2,range:10,theme:"auto",stars:0,beranda:"daftar",kenal:{},bacaHuruf:"besar",namaAnak:"",namaAdik:"",bacaBantu:0,bacaBeruntun:0,kilasLaju:"pelan",kilasGambar:"sesudah",kilasSesi:{},
+var S={sound:true,motion:true,words:true,choices:2,range:10,theme:"auto",stars:0,beranda:"daftar",kenal:{},bacaHuruf:"besar",namaAnak:"",namaAdik:"",bacaBantu:0,bacaBeruntun:0,kilasLaju:"pelan",kilasGambar:"sesudah",kilasSesi:{},arahBelajar:"diam",arah:{},
        writeLock:true,writeLevel:"longgar",writeGuide:"otomatis",stensil:"dalam",antiSapu:true,contoh:"otomatis",modelTulis:"stensil",
        stage:"samakan",helpQuiz:true,voiceMode:"id",hijVoice:"auto",sembunyi:{},askName:"sebut",reward:"kereta",gambar:"foto",rewardSound:true,ttsHideNotice:false,done:{}};
 try{var raw=localStorage.getItem(KEY); if(raw){var p=JSON.parse(raw); for(var k in S){if(p&&p[k]!==undefined)S[k]=p[k];}}}catch(e){}
@@ -986,10 +1021,18 @@ var gear=document.getElementById("gear");
 var titleEl=document.getElementById("title");
 
 function render(){
+  /* 5.8: gerbang orang tua diperiksa di sini, bukan di tombolnya, supaya
+     tidak ada jalan pintas (pelajaran kunci menulis 4.8.1). Keluar dari
+     ruang orang tua ke layar mana pun = terkunci lagi. */
+  if(ORTU_LAYAR[V.screen]){
+    if(!ortuTerbuka()){ var tujuan=V.screen; V.screen="home"; if(!pinDibuka()) bukaPin(tujuan); }
+  } else if(ortuSampai) kunciOrtu();
   document.body.setAttribute("data-topic", V.screen==="topic"?V.topic:"");
   back.hidden=(V.screen==="home");
-  gear.hidden=(V.screen==="set"||V.screen==="about");
+  back.setAttribute("aria-label",(V.screen==="set"||V.screen==="capai")?"Kembali ke menu Orang Tua":"Kembali ke beranda");
+  gear.hidden=(!!ORTU_LAYAR[V.screen]||V.screen==="about");
   if(V.screen==="home"){titleEl.textContent="Ujung Jari";main.innerHTML=viewHome();}
+  else if(V.screen==="ortu"){titleEl.textContent="Orang Tua";main.innerHTML=viewOrtu();}
   else if(V.screen==="set"){titleEl.textContent="Pengaturan";main.innerHTML=viewSettings();}
   else if(V.screen==="about"){titleEl.textContent="Tentang";main.innerHTML=viewAbout();}
   else if(V.screen==="capai"){titleEl.textContent="Pencapaian";main.innerHTML=viewPencapaian();}
@@ -1335,8 +1378,9 @@ var TINT={upper:"#5f94a3",lower:"#6a9c77",num:"#8d80b3",hijaiyah:"#5b9b8f",profe
 
 function viewHome(){
   /* Kelas "petak" hanya dipasang pada kelompok materi. Kelompok Lainnya di
-     bawah sengaja tetap daftar: itu menu orang tua, labelnya panjang, dan
-     bukan sasaran jari anak. */
+     bawah sengaja tetap daftar: labelnya panjang dan bukan sasaran jari
+     anak. Sejak 5.8 Pengaturan dan Pencapaian ada di menu Orang Tua, yang
+     dibuka dengan menahan kartunya (atau gerigi) 2 detik, lalu PIN. */
   var kelas = S.beranda==="petak" ? " petak" : "";
   var h='<div class="hero"><p>Belajar pelan-pelan, satu demi satu</p>'+
         '<span class="chip">&#11088; <b>'+S.stars+'</b></span></div>';
@@ -1358,13 +1402,11 @@ function viewHome(){
        '<span class="bubble">&#11015;</span><span class="tx"><b>Pasang di layar utama</b>'+
        '<i>Punya ikon sendiri, bisa dibuka tanpa internet</i></span></button>';
   }
-  h+='<button class="tile" data-act="go-capai" style="--tint:var(--star);--tint-soft:var(--surface-2)">'+
-     '<span class="bubble">&#9733;</span><span class="tx"><b>Pencapaian</b>'+
-     '<i>Ringkasan untuk orang tua dan terapis</i></span></button>'+
+  h+='<button class="tile" data-tahan="ortu" style="--tint:var(--muted);--tint-soft:var(--surface-2)">'+
+     '<span class="bubble">&#9881;</span><span class="tx"><b>Orang Tua</b>'+
+     '<i>Tahan 2 detik: Pengaturan dan Pencapaian</i></span></button>'+
      '<button class="tile" data-act="go-about" style="--tint:var(--muted);--tint-soft:var(--surface-2)">'+
      '<span class="bubble">&#8505;</span><span class="tx"><b>Tentang</b><i>Sekilas aplikasi ini</i></span></button>'+
-     '<button class="tile" data-act="go-set" style="--tint:var(--muted);--tint-soft:var(--surface-2)">'+
-     '<span class="bubble">&#9881;</span><span class="tx"><b>Pengaturan</b><i>Suara, bantuan, materi yang tampil</i></span></button>'+
      '</div><p class="note">Tidak ada batas waktu. Anak bisa berhenti kapan saja.</p>';
   return h;
 }
@@ -1442,9 +1484,11 @@ function viewLearn(){
   else h+='<div class="word">'+esc(cur)+'</div>';
   h+='</div><div class="counter">'+(V.idx+1)+' dari '+list.length+'</div>'+metodeHTML()+'</div>'+
   '<div class="controls">'+
-  '<button class="ctrl" data-act="prev" aria-label="Sebelumnya"'+(V.idx===0?" disabled":"")+'>&#8592;</button>'+
+  (arahMode()==="maju"
+    ? '<button class="ctrl sembunyi" data-act="prev" aria-hidden="true" tabindex="-1" disabled>&#8592;</button>'
+    : '<button class="ctrl" data-act="prev" aria-label="Sebelumnya"'+(V.idx===0?" disabled":"")+'>&#8592;</button>')+
   '<button class="ctrl say" data-act="say">&#128266; Dengar</button>'+
-  '<button class="ctrl" data-act="next" aria-label="Berikutnya"'+(V.idx===list.length-1?" disabled":"")+'>&#8594;</button>'+
+  '<button class="ctrl" data-act="next" aria-label="Berikutnya"'+(V.idx===list.length-1&&arahMode()!=="maju"?" disabled":"")+'>&#8594;</button>'+
   '</div>';
   return h;
 }
@@ -2899,6 +2943,8 @@ function viewAbout(){
   '<li>Huruf berikutnya baru terbuka kalau yang sekarang sudah selesai. Kalau ini bikin anak tertekan, '+
   'matikan saja lewat Pengaturan.</li>'+
   '<li>Warnanya sengaja kalem, tanpa kedipan dan tanpa suara ramai.</li>'+
+  '<li>Di Belajar huruf, angka, dan hijaiyah, yang dibacakan otomatis hanya langkah maju, supaya urutan yang '+
+  'terdengar anak selalu dari depan. Bisa diubah di Pengaturan, Arah di Belajar.</li>'+
   '</ul>'+
 
   '<h3>Metode belajar</h3>'+
@@ -2908,6 +2954,9 @@ function viewAbout(){
   '</ul>'+
 
   '<h3>Untuk orang tua dan guru</h3>'+
+  '<p>Pengaturan dan Pencapaian ada di menu Orang Tua, dikunci dengan PIN supaya tidak terubah oleh anak. '+
+  'Tahan tombol gerigi di kanan atas, atau kartu Orang Tua di beranda, selama 2 detik. Kalau PIN terlupa, '+
+  'pakai kode pemulihan yang dicatat saat PIN dibuat.</p>'+
   '<p>Hampir semuanya bisa diatur dari Pengaturan: suara, gerakan, warna layar, jumlah pilihan saat latihan, '+
   'batas angka, dan seberapa teliti tulisan dinilai. Kalau anak mulai gelisah, turunkan dulu tingkatannya. '+
   'Tidak ada yang perlu dikejar di sini.</p>'+
@@ -2960,6 +3009,9 @@ function viewSettings(){
   isianNama("Nama anak","Menggantikan kata AKU di materi Membaca dan Menyusun Kalimat. Gambarnya tetap gambar Aku.","namaAnak","AKU")+
   isianNama("Nama adik","Menggantikan kata ADIK. Kosongkan kalau tetap ingin memakai kata ADIK.","namaAdik","ADIK")+
   seg("Batas angka","Berlaku di Belajar, Menulis, Papan, dan Latihan","range",[[10,"1-10"],[20,"1-20"],[50,"1-50"],[100,"1-100"]])+
+  seg("Arah di Belajar","Huruf, angka, dan hijaiyah. Mundur tanpa suara: tombol mundur tetap bisa, tapi tidak dibacakan, "+
+      "supaya urutan yang terdengar anak selalu maju. Maju saja: tombol mundur tidak tampil, setelah item terakhir kembali ke awal",
+      "arahBelajar",[["bebas","Bebas"],["diam","Mundur tanpa suara"],["maju","Maju saja"]])+
   seg("Contoh cara menulis","Titik berjalan menyusuri huruf, menunjukkan dari mana mulai dan ke arah mana","contoh",[["otomatis","Otomatis"],["tombol","Tombol saja"],["mati","Mati"]])+
   seg("Kunci saat menulis","Item berikutnya terbuka setelah yang ini selesai","writeLock",[[true,"Nyala"],[false,"Mati"]])+
   seg("Model menulis","Stensil: huruf utuh diisi dengan jari. Menebalkan: garis putus-putus di tengah huruf ditebalkan dengan jari","modelTulis",[["stensil","Stensil"],["tebal","Menebalkan"]])+
@@ -3081,6 +3133,7 @@ function kartuCapai(t){
   if(k.jumlah) h+='<div class="baris"><span>'+labelTahapTinggi(t)+'</span><b>'+k.tunjuk+'</b></div>';
   if(t==="kalimat"&&k.jumlah) h+='<div class="baris"><span>Sampai tahap Baca</span><b>'+hitungMin(t,4)+'</b></div>';
   if(t==="bacatunjuk") h+='<div class="baris"><span>Warna bantuan</span><b>'+labelBantu()+'</b></div>';
+  h+=barisArah(t);
   if(metodeMateri(t).length) h+='<div class="kosong">Metode: '+teksMetodeMateri(t)+'</div>';
   return h+'</div>';
 }
@@ -3105,7 +3158,8 @@ function viewPencapaian(){
 /* Ringkasan teks supaya orang tua tinggal menempelkannya ke pesan untuk
    terapis. Kalau papan klip ditolak browser, teksnya ditampilkan saja. */
 function teksRingkasan(){
-  var b=[APP.nama+" - ringkasan pencapaian","Bintang terkumpul: "+S.stars,""];
+  var b=[APP.nama+" - ringkasan pencapaian","Bintang terkumpul: "+S.stars,
+         "Arah di Belajar huruf dan angka: "+namaArah(),""];
   for(var g=0;g<KELOMPOK.length;g++){
     for(var i=0;i<KELOMPOK[g].isi.length;i++){
       var t=KELOMPOK[g].isi[i];
@@ -3117,6 +3171,7 @@ function teksRingkasan(){
       if(k.jumlah) baris+=" ("+k.tunjuk+" "+labelTahapTinggi(t).toLowerCase()+")";
       if(t==="kalimat"&&k.jumlah) baris+=", sampai tahap Baca "+hitungMin(t,4);
       if(t==="bacatunjuk") baris+=", warna bantuan "+labelBantu();
+      baris+=teksArah(t);
       if(metodeMateri(t).length) baris+=". Metode: "+teksMetodeMateri(t);
       b.push(baris);
     }
@@ -3386,9 +3441,13 @@ function voiceNoticeHTML(){
   '<li>Kembali ke sini dan tekan Cek lagi.</li>'+
   '</ol>'+
   '<button class="dlgbtn utama" data-dlg="cek">Sudah saya pasang, cek lagi</button>'+
-  '<button class="dlgbtn" data-dlg="any">Pakai suara apa pun dulu</button>'+
+  /* 5.8: dua tombol ini mengubah setelan, jadi hanya muncul kalau dibuka
+     dari Pengaturan (ruang orang tua terbuka). Yang muncul sendiri di
+     beranda hanya bisa dicek atau ditutup. */
+  (ortuTerbuka() ? '<button class="dlgbtn" data-dlg="any">Pakai suara apa pun dulu</button>' : '')+
   '<button class="dlgbtn" data-dlg="tutup">Nanti saja</button>'+
-  '<button class="dlgbtn sunyi" data-dlg="jangan">Jangan tampilkan lagi</button>'+
+  (ortuTerbuka() ? '<button class="dlgbtn sunyi" data-dlg="jangan">Jangan tampilkan lagi</button>'
+                 : '<p class="kecil" style="margin-top:10px">Pilihan suara lain ada di menu Orang Tua, Pengaturan.</p>')+
   '</div></div>';
   return h;
 }
@@ -3415,14 +3474,467 @@ function showVoiceNotice(paksa){
       else { noticeShown=false; setTimeout(function(){showVoiceNotice(true);},400); }
       return;
     }
-    if(a==="any"){ S.voiceMode="any"; save(); closeNotice(); speak("a, be, ce","ah, beh, cheh"); return; }
-    if(a==="jangan"){ S.ttsHideNotice=true; save(); closeNotice(); return; }
+    if(a==="any"){ if(!ortuTerbuka()){ closeNotice(); return; } S.voiceMode="any"; save(); closeNotice(); speak("a, be, ce","ah, beh, cheh"); return; }
+    if(a==="jangan"){ if(!ortuTerbuka()){ closeNotice(); return; } S.ttsHideNotice=true; save(); closeNotice(); return; }
     closeNotice();
   });
 }
 function closeNotice(){
   var ov=document.getElementById("ov");
   if(ov&&ov.parentNode) ov.parentNode.removeChild(ov);
+}
+
+/* ===================== ARAH DI BELAJAR (5.9) =====================
+   Laporan Ical 27 Nov: anaknya menelusuri Belajar angka dan huruf dari
+   belakang (100 ke 1) karena suaranya. Mengenal simbol tidak terpengaruh
+   arah (37 tetap terdengar "tiga puluh tujuh"), tapi rangkaian suara yang
+   paling sering diulang ikut melekat sebagai urutan hafalan. Pilihan di
+   Pengaturan > Arah di Belajar:
+   - bebas : seperti sebelum 5.9
+   - diam  : (bawaan) mundur tetap bisa tapi tidak dibacakan, dan suara yang
+             masih berjalan dihentikan, jadi rangkaian yang berbunyi selalu
+             maju. Penguatan berbeda (ABA): suaranya hanya untuk arah maju.
+             Tombol Dengar tetap membacakan item mana pun.
+   - maju  : tombol mundur tidak tampil (ruangnya tetap); di item terakhir
+             tombol maju kembali ke awal sambil mengucapkan "selesai".
+   Hanya tab Belajar Huruf Besar, Huruf Kecil, Angka, Hijaiyah: materi yang
+   urutannya bermakna. Menulis tidak diubah (mundur di sana untuk menulis
+   ulang, maju sudah dikunci). Langkah dicatat per hari di S.arah[topik]
+   [YYYY-MM-DD] = [maju, mundur], paling banyak 60 hari, untuk Pencapaian. */
+var ARAH_TOPIK={upper:1,lower:1,num:1,hijaiyah:1};
+var ARAH_NAMA={bebas:"Bebas",diam:"Mundur tanpa suara",maju:"Maju saja"};
+function arahBerlaku(){ return V.screen==="topic"&&V.tab==="belajar"&&!!ARAH_TOPIK[V.topic]; }
+function arahMode(){ return arahBerlaku() ? (ARAH_NAMA[S.arahBelajar]?S.arahBelajar:"diam") : "bebas"; }
+function namaArah(){ return ARAH_NAMA[S.arahBelajar]||ARAH_NAMA.diam; }
+function tglKunci(d){
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+}
+function catatArah(maju){
+  if(!arahBerlaku()) return;
+  if(!S.arah||typeof S.arah!=="object") S.arah={};
+  var t=S.arah[V.topic]||(S.arah[V.topic]={}), h=hariIni();
+  var d=t[h]||(t[h]=[0,0]);
+  d[maju?0:1]++;
+  var hs=Object.keys(t).sort();
+  while(hs.length>60) delete t[hs.shift()];
+  save();
+}
+function diamkanSuara(){
+  try{ if(TTS&&(speechSynthesis.speaking||speechSynthesis.pending)) speechSynthesis.cancel(); }catch(e){}
+}
+/* Maju saja, setelah item terakhir: "selesai", lalu item pertama */
+function ulangDariAwal(){
+  if(!S.sound||!TTS) return;
+  if(!voices.length) loadVoices();
+  var vid=idVoice();
+  if(!vid&&S.voiceMode!=="any") return;            /* sama seperti speak(): lebih baik diam */
+  var cur=items()[V.idx], pr=sayPair(cur), teks=pr[0], alt=pr[1]||pr[0];
+  if(kind()==="letter"&&S.words){
+    var k=WORD[String(cur).toUpperCase()][0];
+    teks=pr[0]+" untuk "+k; alt=pr[1]+" oon-took "+k;
+  }
+  var lang=vid?vid.lang:"id-ID";
+  var parts=[{text:vid?"selesai":"seh-leh-sai", voice:vid, lang:lang}];
+  var va=(pr[2]&&S.hijVoice!=="id")?arVoice():null;
+  if(va) parts.push({text:pr[2], voice:va, lang:va.lang});
+  else parts.push({text:vid?teks:alt, voice:vid, lang:lang});
+  speakSeq(parts);
+}
+/* jumlah langkah dari n1 sampai n2-1 hari yang lalu (0 = hari ini) */
+function jumlahArah(d,n1,n2){
+  var m=0, u=0, i, x, k;
+  for(i=n1;i<n2;i++){
+    x=new Date(); x.setHours(12,0,0,0); x.setDate(x.getDate()-i); k=tglKunci(x);
+    if(d[k]){ m+=d[k][0]||0; u+=d[k][1]||0; }
+  }
+  return {maju:m, mundur:u, n:m+u, persen:(m+u)?Math.round(u*100/(m+u)):0};
+}
+function ringkasArah(t){
+  var d=(S.arah||{})[t];
+  if(!ARAH_TOPIK[t]||!d) return null;
+  var kini=jumlahArah(d,0,7), lalu=jumlahArah(d,7,14);
+  return (kini.n||lalu.n) ? {kini:kini, lalu:lalu} : null;
+}
+function teksPersen(j){ return j.n ? j.persen+"% dari "+j.n+" langkah" : "belum ada"; }
+/* label pendek supaya satu baris di 320 px */
+function persenPendek(j){ return j.n ? j.persen+"% dari "+j.n : "belum ada"; }
+function barisArah(t){
+  var r=ringkasArah(t);
+  if(!r) return "";
+  var h='<div class="baris"><span>Mundur, 7 hari ini</span><b>'+persenPendek(r.kini)+'</b></div>';
+  if(r.lalu.n) h+='<div class="baris"><span>7 hari sebelumnya</span><b>'+persenPendek(r.lalu)+'</b></div>';
+  return h;
+}
+function teksArah(t){
+  var r=ringkasArah(t);
+  if(!r) return "";
+  return ", mundur di Belajar 7 hari terakhir "+teksPersen(r.kini)+(r.lalu.n?" (7 hari sebelumnya "+teksPersen(r.lalu)+")":"");
+}
+
+/* ===================== GERBANG ORANG TUA (5.8) =====================
+   Pengaturan dan Pencapaian (tombol ulang ada di sana) hanya untuk orang
+   tua. Lawannya anak, bukan orang dewasa:
+   - ketuk acak            -> tombol harus ditahan 2 detik dulu
+   - meniru jari orang tua -> letak angka diacak setiap kali
+   - menebak berulang      -> 5 kali salah tunggu 60 detik, 10 kali 5 menit
+   - jalan pintas          -> gerbang di render(), bukan di tombol
+   - lupa dikunci          -> terkunci saat keluar dari ruang orang tua, saat
+                              aplikasi ke latar belakang, dan 10 menit diam
+   Status terbuka hanya di memori: muat ulang = terkunci.
+   PIN 4 angka hanya 10.000 kemungkinan, jadi orang dewasa dengan DevTools
+   tetap bisa mencoba semuanya atau menghapus data situs. Hash supaya PIN
+   tidak tersimpan polos, bukan supaya tahan dibobol. Disimpan di kunci
+   terpisah, jadi "Ulang catatan latihan" tidak ikut menghapusnya. */
+var KEY_ORTU="belajar-huruf-angka:ortu";
+var ORTU_LAYAR={ortu:1,set:1,capai:1};
+var ORTU_TAHAN=2000, ORTU_DIAM=10*60*1000, ORTU_ITER=200000;
+var TIP_TAHAN="Untuk orang tua: tahan tombol ini 2 detik";
+var KODE_HURUF="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   /* tanpa I, O, 0, 1 */
+var ortuSampai=0;
+var PIN={mode:"",isi:"",pertama:"",tuj:"ortu",acak:[],pesan:"",sibuk:false,ganti:false,pulih:false,kode:"",kodeBaru:false,buka:0};
+var pinDetik=0, tahan=null, tahanSelesaiPada=0, tipPada=0, tipWaktu=0;
+
+function bacaOrtu(){ try{ var o=JSON.parse(localStorage.getItem(KEY_ORTU)||"null"); return (o&&typeof o==="object")?o:null; }catch(e){ return null; } }
+function simpanOrtu(o){ try{ localStorage.setItem(KEY_ORTU,JSON.stringify(o)); }catch(e){} }
+function punyaPin(){ var o=bacaOrtu(); return !!(o&&o.hash); }
+function ortuTerbuka(){ return Date.now()<ortuSampai; }
+function ortuSentuh(){ if(ortuTerbuka()) ortuSampai=Date.now()+ORTU_DIAM; }
+function kunciOrtu(){ ortuSampai=0; }
+
+function angkaAcak(n){
+  try{ var u=new Uint32Array(1); crypto.getRandomValues(u); return u[0]%n; }catch(e){ return Math.floor(Math.random()*n); }
+}
+function acakAngka(){
+  var a=[0,1,2,3,4,5,6,7,8,9], i, j, t;
+  for(i=a.length-1;i>0;i--){ j=angkaAcak(i+1); t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function garam(){
+  var u=new Uint8Array(16), i;
+  try{ crypto.getRandomValues(u); }catch(e){ for(i=0;i<16;i++) u[i]=Math.floor(Math.random()*256); }
+  return u;
+}
+function keB64(u8){ var s="", i; for(i=0;i<u8.length;i++) s+=String.fromCharCode(u8[i]); return btoa(s); }
+function dariB64(s){ var b=atob(s||""), u=new Uint8Array(b.length), i; for(i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+function algTersedia(){ return (window.crypto&&crypto.subtle&&typeof TextEncoder==="function")?"pbkdf2":"fnv"; }
+function hashRahasia(teks,salt,alg,it){
+  if(alg==="pbkdf2"&&window.crypto&&crypto.subtle){
+    return crypto.subtle.importKey("raw",new TextEncoder().encode(teks),"PBKDF2",false,["deriveBits"]).then(function(k){
+      return crypto.subtle.deriveBits({name:"PBKDF2",salt:salt,iterations:it||ORTU_ITER,hash:"SHA-256"},k,256);
+    }).then(function(b){ return keB64(new Uint8Array(b)); });
+  }
+  /* cadangan bila crypto.subtle tidak ada (halaman bukan HTTPS). Untuk
+     menahan anak sama saja, karena PIN 4 angka memang bisa dicoba semua. */
+  var h=2166136261>>>0, s=keB64(salt)+":"+teks, i, r;
+  for(r=0;r<4000;r++) for(i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; }
+  return Promise.resolve("f"+h.toString(16));
+}
+function pinMudah(p){
+  if(/^(\d)\1{3}$/.test(p)) return true;
+  return "0123456789".indexOf(p)>=0||"9876543210".indexOf(p)>=0;
+}
+function buatKode(){
+  var k="", i;
+  for(i=0;i<8;i++) k+=KODE_HURUF.charAt(angkaAcak(KODE_HURUF.length));
+  return k.slice(0,4)+"-"+k.slice(4);
+}
+function normKode(s){ return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+function sisaTunggu(o){ return Math.max(0,Math.ceil((((o&&o.kunciSampai)||0)-Date.now())/1000)); }
+function pesanPin(tunggu){
+  if(tunggu>0) return "Terlalu banyak percobaan. Coba lagi dalam "+tunggu+" detik.";
+  return PIN.pesan;
+}
+function catatGagal(o){
+  o.gagal=(o.gagal||0)+1;
+  if(o.gagal%5===0) o.kunciSampai=Date.now()+(o.gagal>=10?300000:60000);
+  simpanOrtu(o);
+}
+
+/* ---- dialog PIN ---- */
+function pinDibuka(){ return !!document.getElementById("pinov"); }
+function pinHTML(){
+  var o=bacaOrtu()||{}, m=PIN.mode, tunggu=sisaTunggu(o), i;
+  var h='<div class="dlg pin" role="dialog" aria-modal="true" aria-labelledby="pin-judul">';
+  if(m==="kode"){
+    return h+'<h3 id="pin-judul">Kode pemulihan</h3>'+
+      '<p>Tulis kode ini di kertas dan simpan di tempat yang aman. Kode ini dipakai kalau PIN terlupa.</p>'+
+      '<div class="pin-kode" id="pin-kode">'+esc(PIN.kode)+'</div>'+
+      '<p class="kecil">Kode hanya ditampilkan sekali. '+(PIN.kodeBaru?'Kode yang lama sudah tidak berlaku. ':'')+
+      'Kode baru bisa dibuat dari menu Orang Tua.</p>'+
+      '<button class="dlgbtn utama" data-pin="kode-ok">Sudah saya catat</button></div>';
+  }
+  if(m==="pulih"){
+    var mati=(tunggu||PIN.sibuk)?' disabled':'';
+    return h+'<h3 id="pin-judul">Lupa PIN</h3>'+
+      '<p>Masukkan kode pemulihan yang dicatat saat PIN dibuat.</p>'+
+      '<input class="isian" id="pin-pulih" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" '+
+      'spellcheck="false" enterkeyhint="done" placeholder="XXXX-XXXX" aria-label="Kode pemulihan"'+mati+'>'+
+      '<div class="pin-pesan" id="pin-pesan" aria-live="polite">'+esc(pesanPin(tunggu))+'</div>'+
+      '<button class="dlgbtn utama" data-pin="pulih-cek"'+mati+'>Periksa</button>'+
+      '<button class="dlgbtn" data-pin="kembali">Kembali</button>'+
+      '<p class="kecil" style="margin-top:12px">Tidak punya kode pemulihan? Jalan terakhir: hapus data aplikasi ini '+
+      'di setelan ponsel. Progres, bintang, dan semua setelan ikut terhapus.</p></div>';
+  }
+  var baru=PIN.ganti||PIN.pulih;
+  var judul = m==="masuk" ? "Untuk orang tua"
+            : m==="buat1" ? (baru?"PIN baru":"Buat PIN orang tua")
+            : (baru?"Ulangi PIN baru":"Ulangi PIN");
+  var ket = m==="masuk" ? "Masukkan PIN untuk membuka Pengaturan dan Pencapaian."
+          : m==="buat1" ? (baru?"Pilih 4 angka.":"PIN ini mengunci Pengaturan dan Pencapaian supaya tidak terubah oleh anak. Pilih 4 angka.")
+          : "Ketik sekali lagi 4 angka yang sama.";
+  if(m!=="masuk") tunggu=0;
+  h+='<h3 id="pin-judul">'+judul+'</h3><p class="kecil">'+ket+'</p><div class="pin-titik" aria-label="'+PIN.isi.length+' dari 4 angka">';
+  for(i=0;i<4;i++) h+='<i'+(i<PIN.isi.length?' class="isi"':'')+'></i>';
+  h+='</div><div class="pin-pesan" id="pin-pesan" aria-live="polite">'+esc(pesanPin(tunggu))+'</div>';
+  var off=(tunggu||PIN.sibuk)?' disabled':'', a=PIN.acak;
+  h+='<div class="pinpad">';
+  for(i=0;i<9;i++) h+='<button data-pin="'+a[i]+'"'+off+'>'+a[i]+'</button>';
+  h+='<button class="fn" data-pin="batal">Batal</button>'+
+     '<button data-pin="'+a[9]+'"'+off+'>'+a[9]+'</button>'+
+     '<button class="fn" data-pin="hapus" aria-label="Hapus satu angka"'+off+'>Hapus</button></div>';
+  if(m==="masuk") h+='<button class="dlgbtn sunyi" data-pin="lupa">Lupa PIN?</button>';
+  return h+'</div>';
+}
+function gambarPin(){
+  var ov=document.getElementById("pinov"), inp, nilai=null;
+  if(!ov){
+    ov=document.createElement("div"); ov.id="pinov"; ov.className="ov";
+    document.body.appendChild(ov); ov.addEventListener("click",klikPin);
+    PIN.buka=Date.now();
+  }
+  inp=document.getElementById("pin-pulih"); if(inp) nilai=inp.value;
+  ov.innerHTML=pinHTML();
+  inp=document.getElementById("pin-pulih"); if(inp&&nilai!==null) inp.value=nilai;
+  hitungMundur();
+}
+function tutupPin(){
+  var ov=document.getElementById("pinov");
+  if(ov&&ov.parentNode) ov.parentNode.removeChild(ov);
+  if(pinDetik){ clearInterval(pinDetik); pinDetik=0; }
+  PIN.mode=""; PIN.isi=""; PIN.pertama=""; PIN.sibuk=false;
+}
+function hitungMundur(){
+  var o=bacaOrtu()||{};
+  if(pinDetik||!pinDibuka()||(PIN.mode!=="masuk"&&PIN.mode!=="pulih")||!sisaTunggu(o)) return;
+  pinDetik=setInterval(function(){
+    var s=sisaTunggu(bacaOrtu()||{});
+    if(!pinDibuka()||(PIN.mode!=="masuk"&&PIN.mode!=="pulih")){ clearInterval(pinDetik); pinDetik=0; return; }
+    if(s<=0){ clearInterval(pinDetik); pinDetik=0; PIN.pesan=""; gambarPin(); return; }
+    var el=document.getElementById("pin-pesan"); if(el) el.textContent=pesanPin(s);
+  },1000);
+}
+function bukaPinMode(mode,opsi){
+  opsi=opsi||{};
+  PIN.mode=mode; PIN.isi=""; PIN.pertama=""; PIN.pesan=opsi.pesan||""; PIN.sibuk=false;
+  PIN.ganti=!!opsi.ganti; PIN.pulih=!!opsi.pulih; PIN.kodeBaru=false;
+  if(opsi.tuj) PIN.tuj=opsi.tuj;
+  PIN.acak=acakAngka();
+  gambarPin();
+}
+function bukaPin(tuj){ bukaPinMode(punyaPin()?"masuk":"buat1",{tuj:tuj||"ortu"}); }
+function bukaOrtu(tuj){
+  if(ortuTerbuka()){ V.screen=tuj||"ortu"; render(); return; }
+  if(!pinDibuka()) bukaPin(tuj||"ortu");
+}
+function bukaKunci(){
+  ortuSampai=Date.now()+ORTU_DIAM;
+  var t=PIN.tuj||"ortu";
+  tutupPin();
+  if(typeof kilasHenti==="function"&&V.screen==="topic"&&kind()==="kilas"){ kilasHenti(); V.kilas=null; }
+  V.screen=t; render();
+}
+function tekanPin(d){
+  if(PIN.sibuk||PIN.isi.length>=4) return;
+  if(PIN.mode==="masuk"&&sisaTunggu(bacaOrtu()||{})) return;
+  if(PIN.mode!=="masuk"&&PIN.mode!=="buat1"&&PIN.mode!=="buat2") return;
+  PIN.isi+=d; PIN.pesan="";
+  gambarPin();
+  if(PIN.isi.length===4){ PIN.sibuk=true; setTimeout(function(){ PIN.sibuk=false; selesaiIsi(); },150); }
+}
+function hapusPin(){ if(PIN.sibuk) return; PIN.isi=PIN.isi.slice(0,-1); gambarPin(); }
+function ulangIsi(pesan){ PIN.isi=""; PIN.pesan=pesan; PIN.acak=acakAngka(); gambarPin(); }
+function selesaiIsi(){
+  if(!pinDibuka()) return;
+  var m=PIN.mode, isi=PIN.isi;
+  if(m==="buat1"){
+    if(pinMudah(isi)){ ulangIsi("Terlalu mudah ditebak. Hindari angka kembar atau berurutan."); return; }
+    PIN.pertama=isi; PIN.mode="buat2"; ulangIsi(""); return;
+  }
+  if(m==="buat2"){
+    if(isi!==PIN.pertama){ PIN.pertama=""; PIN.mode="buat1"; ulangIsi("Belum sama. Ulangi dari awal."); return; }
+    simpanPinBaru(isi); return;
+  }
+  if(m==="masuk") cekPin(isi);
+}
+function cekPin(isi){
+  var o=bacaOrtu();
+  if(!o||!o.hash){ bukaPinMode("buat1",{}); return; }
+  PIN.sibuk=true; PIN.pesan="Memeriksa..."; gambarPin();
+  hashRahasia(isi,dariB64(o.salt),o.alg,o.it).then(function(h){
+    PIN.sibuk=false;
+    if(!pinDibuka()||PIN.mode!=="masuk") return;
+    var o2=bacaOrtu()||o;
+    if(h===o2.hash){ o2.gagal=0; o2.kunciSampai=0; simpanOrtu(o2); bukaKunci(); return; }
+    catatGagal(o2); ulangIsi("PIN belum cocok.");
+  },function(){ PIN.sibuk=false; ulangIsi("PIN tidak bisa diperiksa di perangkat ini."); });
+}
+function simpanPinBaru(isi){
+  var o=bacaOrtu()||{}, alg=algTersedia(), s=garam();
+  var kode = o.rhash ? "" : buatKode();     /* kode pemulihan dibuat sekali, saat PIN pertama */
+  PIN.sibuk=true; PIN.pesan="Menyimpan..."; gambarPin();
+  hashRahasia(isi,s,alg,ORTU_ITER).then(function(h){
+    o.v=1; o.alg=alg; o.it=ORTU_ITER; o.salt=keB64(s); o.hash=h; o.gagal=0; o.kunciSampai=0;
+    if(!kode) return null;
+    var rs=garam();
+    return hashRahasia(normKode(kode),rs,alg,ORTU_ITER).then(function(rh){ o.ralg=alg; o.rit=ORTU_ITER; o.rsalt=keB64(rs); o.rhash=rh; });
+  }).then(function(){
+    simpanOrtu(o); PIN.sibuk=false;
+    if(!pinDibuka()) return;
+    if(kode){ PIN.kode=kode; PIN.kodeBaru=false; PIN.mode="kode"; PIN.isi=""; gambarPin(); return; }
+    if(PIN.ganti){ tutupPin(); tampilTip("PIN sudah diganti"); return; }
+    bukaKunci();     /* PIN baru setelah kode pemulihan */
+  });
+}
+function kodePemulihanBaru(){
+  var o=bacaOrtu(); if(!o) return;
+  var kode=buatKode(), rs=garam(), alg=algTersedia();
+  hashRahasia(normKode(kode),rs,alg,ORTU_ITER).then(function(rh){
+    o.ralg=alg; o.rit=ORTU_ITER; o.rsalt=keB64(rs); o.rhash=rh; simpanOrtu(o);
+    PIN.mode="kode"; PIN.kode=kode; PIN.kodeBaru=true; PIN.isi=""; PIN.pesan=""; PIN.sibuk=false;
+    gambarPin();
+  });
+}
+function cekKode(){
+  var o=bacaOrtu()||{}, el=document.getElementById("pin-pulih"), k=normKode(el?el.value:"");
+  if(PIN.sibuk||sisaTunggu(o)) return;
+  if(k.length!==8){ PIN.pesan="Kode pemulihan berisi 8 huruf dan angka."; gambarPin(); return; }
+  if(!o.rhash){ PIN.pesan="Belum ada kode pemulihan di perangkat ini."; gambarPin(); return; }
+  PIN.sibuk=true; PIN.pesan="Memeriksa..."; gambarPin();
+  hashRahasia(k,dariB64(o.rsalt),o.ralg||o.alg,o.rit||o.it).then(function(h){
+    PIN.sibuk=false;
+    if(!pinDibuka()||PIN.mode!=="pulih") return;
+    var o2=bacaOrtu()||o;
+    if(h===o2.rhash){ o2.gagal=0; o2.kunciSampai=0; simpanOrtu(o2); bukaPinMode("buat1",{pulih:true,pesan:"Kode cocok. Buat PIN baru."}); return; }
+    catatGagal(o2); PIN.pesan="Kode belum cocok."; gambarPin();
+  });
+}
+function klikPin(e){
+  /* klik yang tersisa dari tahan 2 detik jatuh ke dialog yang baru muncul */
+  if(Date.now()-PIN.buka<450) return;
+  var ov=document.getElementById("pinov"), b=e.target.closest("[data-pin]");
+  if(!b){ if(e.target===ov&&PIN.mode!=="kode"&&!PIN.sibuk) tutupPin(); return; }
+  if(b.disabled) return;
+  var a=b.getAttribute("data-pin");
+  if(/^\d$/.test(a)){ tekanPin(a); return; }
+  if(a==="hapus"){ hapusPin(); return; }
+  if(a==="batal"){ tutupPin(); return; }
+  if(a==="lupa"){ PIN.mode="pulih"; PIN.isi=""; PIN.pesan=""; gambarPin(); return; }
+  if(a==="kembali"){ bukaPinMode("masuk",{}); return; }
+  if(a==="pulih-cek"){ cekKode(); return; }
+  if(a==="kode-ok"){ if(PIN.kodeBaru) tutupPin(); else bukaKunci(); return; }
+}
+
+/* ---- tahan 2 detik ---- */
+function tampilTip(teks){
+  var t=document.getElementById("tip");
+  if(!t){ t=document.createElement("div"); t.id="tip"; t.setAttribute("role","status"); t.setAttribute("aria-live","polite"); document.body.appendChild(t); }
+  t.textContent=teks; t.hidden=false; tipPada=Date.now();
+  clearTimeout(tipWaktu); tipWaktu=setTimeout(function(){ t.hidden=true; },2600);
+}
+function bersihTahan(el){ el.classList.remove("tahan"); el.style.removeProperty("--p"); }
+function batalTahan(){
+  if(!tahan) return null;
+  cancelAnimationFrame(tahan.raf); bersihTahan(tahan.el);
+  var lama=Date.now()-tahan.t0; tahan=null; return lama;
+}
+function mulaiTahan(el){
+  batalTahan();
+  var t0=Date.now(), mulai=performance.now();
+  tahan={el:el,t0:t0,raf:0};
+  el.classList.add("tahan");
+  var langkah=function(now){
+    if(!tahan||tahan.el!==el) return;
+    var p=Math.min(1,(now-mulai)/ORTU_TAHAN);
+    el.style.setProperty("--p",p.toFixed(3));
+    if(p>=1){ bersihTahan(el); tahan=null; tahanSelesaiPada=Date.now(); bukaOrtu("ortu"); return; }
+    tahan.raf=requestAnimationFrame(langkah);
+  };
+  tahan.raf=requestAnimationFrame(langkah);
+}
+document.addEventListener("pointerdown",function(e){
+  ortuSentuh();
+  var el=e.target&&e.target.closest&&e.target.closest("[data-tahan]");
+  if(!el||(e.button&&e.button>0)||pinDibuka()) return;
+  mulaiTahan(el);
+},true);
+document.addEventListener("pointermove",function(e){
+  if(!tahan) return;
+  var r=tahan.el.getBoundingClientRect();
+  if(e.clientX<r.left-16||e.clientX>r.right+16||e.clientY<r.top-16||e.clientY>r.bottom+16) batalTahan();
+},true);
+document.addEventListener("pointerup",function(){
+  var lama=batalTahan();
+  if(lama!==null&&lama<ORTU_TAHAN) tampilTip(TIP_TAHAN);
+},true);
+document.addEventListener("pointercancel",function(){ batalTahan(); },true);
+document.addEventListener("click",function(e){
+  var el=e.target&&e.target.closest&&e.target.closest("[data-tahan]");
+  if(!el) return;
+  e.preventDefault();
+  /* klik dari papan ketik (Enter/Spasi) tidak bisa ditahan: beri petunjuk */
+  if(Date.now()-tipPada<1200||Date.now()-tahanSelesaiPada<1200) return;
+  tampilTip(TIP_TAHAN);
+});
+document.addEventListener("contextmenu",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("[data-tahan]")) e.preventDefault();
+});
+document.addEventListener("keydown",function(e){
+  ortuSentuh();
+  if(!pinDibuka()) return;
+  var m=PIN.mode;
+  if(e.key==="Escape"){ if(m!=="kode"&&!PIN.sibuk) tutupPin(); return; }
+  if(m==="masuk"||m==="buat1"||m==="buat2"){
+    if(/^\d$/.test(e.key)){ e.preventDefault(); tekanPin(e.key); }
+    else if(e.key==="Backspace"){ e.preventDefault(); hapusPin(); }
+  } else if(m==="pulih"&&e.key==="Enter"){ e.preventDefault(); cekKode(); }
+});
+document.addEventListener("input",function(){ ortuSentuh(); },true);
+/* aplikasi ditinggal (pindah aplikasi, layar mati): langsung terkunci */
+function kunciKarenaPergi(){
+  kunciOrtu(); tutupPin(); batalTahan();
+  if(ORTU_LAYAR[V.screen]){ V.screen="home"; render(); }
+}
+document.addEventListener("visibilitychange",function(){ if(document.hidden) kunciKarenaPergi(); });
+window.addEventListener("pagehide",kunciKarenaPergi);
+/* 10 menit tanpa sentuhan di ruang orang tua: kembali ke beranda anak */
+setInterval(function(){
+  if(ORTU_LAYAR[V.screen]&&!ortuTerbuka()){ tutupPin(); V.screen="home"; render(); }
+},5000);
+
+/* Pintu uji (seperti window.__jalur): hanya membaca keadaan, atau membuat
+   gerbang lebih cepat terkunci. Tidak ada yang bisa membukanya dari sini. */
+window.__ortu={
+  keadaan:function(){ return {layar:V.screen, pin:pinDibuka(), mode:PIN.mode, isi:PIN.isi, buka:ortuTerbuka(),
+    sibuk:PIN.sibuk, sisa:ortuSampai?ortuSampai-Date.now():0, versi:APP.versi, kilas:!!V.kilas,
+    judul:titleEl.textContent, punya:punyaPin(), idx:V.idx, arah:arahMode()}; },
+  kedaluwarsa:function(){ if(ortuSampai) ortuSampai=Date.now()-1; },
+  coba:function(layar){ V.screen=layar; render(); }
+};
+
+function tileOrtu(act,icon,judul,sub,tint,gaya){
+  return '<button class="tile" data-act="'+act+'" style="--tint:'+(tint||'var(--muted)')+';--tint-soft:var(--surface-2)">'+
+    '<span class="bubble"'+(gaya?' style="'+gaya+'"':'')+'>'+icon+'</span>'+
+    '<span class="tx"><b>'+judul+'</b><i>'+sub+'</i></span></button>';
+}
+function viewOrtu(){
+  return '<div class="menu ortu">'+
+    tileOrtu("go-set","&#9881;","Pengaturan","Suara, bantuan, materi")+
+    tileOrtu("go-capai","&#9733;","Pencapaian","Ringkasan latihan anak","var(--star)")+
+    tileOrtu("pin-ganti","PIN","Ganti PIN","4 angka pembuka menu ini","var(--muted)","font-size:16px")+
+    tileOrtu("pin-kode","&#9998;","Kode pemulihan baru","Kode lama tidak berlaku lagi")+
+    tileOrtu("pin-kunci","&#8962;","Kunci sekarang","Kembali ke beranda anak")+
+    '</div><p class="note">Terkunci lagi saat kembali ke beranda, saat aplikasi ditinggal, '+
+    'dan setelah 10 menit tanpa sentuhan.</p>';
 }
 
 /* ===================== INTERAKSI ===================== */
@@ -3447,8 +3959,11 @@ main.addEventListener("click",function(e){
   if(a==="go-set"){ V.screen="set"; render(); return; }
   if(a==="go-about"){ V.screen="about"; render(); return; }
   if(a==="go-capai"){ V.screen="capai"; render(); return; }
+  if(a==="pin-ganti"){ if(!ortuTerbuka()){ render(); return; } bukaPinMode("buat1",{ganti:true}); return; }
+  if(a==="pin-kode"){ if(!ortuTerbuka()){ render(); return; } kodePemulihanBaru(); return; }
+  if(a==="pin-kunci"){ V.screen="home"; render(); return; }
   if(a==="salin-capai"){ salinRingkasan(); return; }
-  if(a==="reset-kenal"){ S.kenal={}; S.bacaBantu=0; S.bacaBeruntun=0; S.kilasSesi={}; save(); render(); return; }
+  if(a==="reset-kenal"){ S.kenal={}; S.bacaBantu=0; S.bacaBeruntun=0; S.kilasSesi={}; S.arah={}; save(); render(); return; }
   if(a==="cek-bahasa"){ loadVoices(); showVoiceNotice(true); return; }
   if(a==="install"){ if(sudahTerpasang()) return; pasangAplikasi(); return; }
   if(a==="tab"){
@@ -3465,13 +3980,22 @@ main.addEventListener("click",function(e){
     return;
   }
   if(a==="stage"){ S.stage=b.getAttribute("data-v"); save(); V.q=null; render(); askQ(); return; }
-  if(a==="prev"){ if(V.idx>0){V.idx--; render(); sayCurrent();} return; }
+  if(a==="prev"){
+    /* 5.9: mundur di Belajar huruf/angka/hijaiyah tidak dibacakan (bawaan),
+       atau tidak tersedia sama sekali (Maju saja). Lihat ARAH DI BELAJAR. */
+    var md=arahMode();
+    if(md==="maju"||V.idx<=0) return;
+    V.idx--; catatArah(false); render();
+    if(md==="bebas") sayCurrent(); else diamkanSuara();
+    return;
+  }
   if(a==="next"){
     list=items();
     if(V.tab==="tulis"&&S.writeLock&&!isWritten()){
       setStatus("Selesaikan dulu "+kindWord()+" "+namaOf(curKey()),false); return;
     }
-    if(V.idx<list.length-1){V.idx++; render(); sayCurrent();}
+    if(V.idx<list.length-1){V.idx++; catatArah(true); render(); sayCurrent();}
+    else if(arahMode()==="maju"){ V.idx=0; catatArah(true); render(); ulangDariAwal(); }
     return;
   }
   if(a==="say"){ sayCurrent(); return; }
@@ -3503,8 +4027,10 @@ main.addEventListener("click",function(e){
   if(a==="reset-stars"){ S.stars=0; save(); render(); return; }
   if(a==="reset-write"){ S.done={}; save(); render(); return; }
 });
-back.addEventListener("click",function(){ V.screen="home"; render(); });
-gear.addEventListener("click",function(){ V.screen="set"; render(); });
+/* dari Pengaturan dan Pencapaian kembali ke menu Orang Tua; dari mana pun
+   yang lain ke beranda. Gerigi tidak punya klik sendiri sejak 5.8: harus
+   ditahan 2 detik (lihat GERBANG ORANG TUA). */
+back.addEventListener("click",function(){ V.screen=(V.screen==="set"||V.screen==="capai")?"ortu":"home"; render(); });
 
 function sayCurrent(){
   if(V.tab==="latihan"||kind()==="pattern"||kind()==="kilas") return;
